@@ -1,5 +1,7 @@
-#include<bits/stdc++.h>
-#include "../docs/src/booking.h"
+#include<string>
+#include<vector>
+#include "booking.h"
+#include "business.h"
 using namespace std;
 
 // 返回码 
