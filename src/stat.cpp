@@ -1,5 +1,4 @@
 #include "statistics.h"
-
 #include <iostream>
 #include <map>
 #include <set>
@@ -9,7 +8,7 @@
 #include "statistics.h"
 using namespace std;
 
-// ¼ÆËãÍ³¼Æ¸ÅÀÀ
+// è®¡ç®—ç»Ÿè®¡æ¦‚è§ˆ
 StatisticsSummary calculateStatistics(const Node* head) {
     StatisticsSummary summary{};
     summary.totalRecords = getLength(head);
@@ -48,41 +47,41 @@ StatisticsSummary calculateStatistics(const Node* head) {
     return summary;
 }
 
-// Êä³öÍ³¼Æ¸ÅÀÀ
+// è¾“å‡ºç»Ÿè®¡æ¦‚è§ˆ
 void printStatistics(const Node* head) {
     StatisticsSummary summary = calculateStatistics(head);
 
-    cout << "\n========== Êı¾İÍ³¼Æ ==========" << endl;
-    cout << "×Ü¼ÇÂ¼Êı£º" << summary.totalRecords << endl;
-    cout << "ÒÑÔ¤Ô¼£º" << summary.reservedCount
-         << "£¬ÒÑÇ©µ½£º" << summary.checkedInCount
-         << "£¬ÒÑÈ¡Ïû£º" << summary.cancelledCount << endl;
-    cout << "»îÔ¾¼ÇÂ¼Êı£¨ÒÑÔ¤Ô¼ + ÒÑÇ©µ½£©£º" << summary.activeCount << endl;
-    cout << "»îÔ¾×ùÎ»Êı£º" << summary.uniqueSeats
-         << "£¬»îÔ¾Ñ§ºÅÊı£º" << summary.uniqueStudents
-         << "£¬»îÔ¾ÈÕÆÚÊı£º" << summary.uniqueDates << endl;
-    cout << "³åÍ»ÊıÁ¿£º" << summary.conflictCount << endl;
+    cout << "\n========== æ•°æ®ç»Ÿè®¡ ==========" << endl;
+    cout << "æ€»è®°å½•æ•°ï¼š" << summary.totalRecords << endl;
+    cout << "å·²é¢„çº¦ï¼š" << summary.reservedCount
+         << "ï¼Œå·²ç­¾åˆ°ï¼š" << summary.checkedInCount
+         << "ï¼Œå·²å–æ¶ˆï¼š" << summary.cancelledCount << endl;
+    cout << "æ´»è·ƒè®°å½•æ•°ï¼ˆå·²é¢„çº¦ + å·²ç­¾åˆ°ï¼‰ï¼š" << summary.activeCount << endl;
+    cout << "æ´»è·ƒåº§ä½æ•°ï¼š" << summary.uniqueSeats
+         << "ï¼Œæ´»è·ƒå­¦å·æ•°ï¼š" << summary.uniqueStudents
+         << "ï¼Œæ´»è·ƒæ—¥æœŸæ•°ï¼š" << summary.uniqueDates << endl;
+    cout << "å†²çªæ•°é‡ï¼š" << summary.conflictCount << endl;
 
     printPopularHours(head, 5);
     printSeatUsage(head, 5);
 
     if (summary.conflictCount > 0) {
-        cout << "\n·¢ÏÖÔ¤Ô¼³åÍ»£¬ÏêÇéÈçÏÂ£º" << endl;
+        cout << "\nå‘ç°é¢„çº¦å†²çªï¼Œè¯¦æƒ…å¦‚ä¸‹ï¼š" << endl;
         printConflicts(head);
     } else {
-        cout << "\nÎ´·¢ÏÖ×ùÎ»³åÍ»»òÑ§ºÅÊ±¶Î³åÍ»¡£" << endl;
+        cout << "\næœªå‘ç°åº§ä½å†²çªæˆ–å­¦å·æ—¶æ®µå†²çªã€‚" << endl;
     }
 }
 
-// ÅÅĞò²Ëµ¥
+// æ’åºèœå•
 int handleSortMenu(Node*& head) {
-    cout << "\n========== Ô¤Ô¼ÅÅĞò ==========" << endl;
-    cout << " [1] °´Ô¤Ô¼±àºÅÉıĞò" << endl;
-    cout << " [2] °´×ùÎ»ºÅÉıĞò" << endl;
-    cout << " [3] °´Ô¤Ô¼ÈÕÆÚÉıĞò" << endl;
-    cout << " [4] °´Ô¤Ô¼Ğ¡Ê±ÉıĞò" << endl;
-    cout << " [0] È¡ÏûÅÅĞò" << endl;
-    cout << "ÇëÑ¡ÔñÅÅĞò·½Ê½£º";
+    cout << "\n========== é¢„çº¦æ’åº ==========" << endl;
+    cout << " [1] æŒ‰é¢„çº¦ç¼–å·å‡åº" << endl;
+    cout << " [2] æŒ‰åº§ä½å·å‡åº" << endl;
+    cout << " [3] æŒ‰é¢„çº¦æ—¥æœŸå‡åº" << endl;
+    cout << " [4] æŒ‰é¢„çº¦å°æ—¶å‡åº" << endl;
+    cout << " [0] å–æ¶ˆæ’åº" << endl;
+    cout << "è¯·é€‰æ‹©æ’åºæ–¹å¼ï¼š";
 
     string choice;
     if (!getline(cin, choice)) {
@@ -102,10 +101,10 @@ int handleSortMenu(Node*& head) {
     } else if (choice == "4") {
         sortType = 3;
     } else if (choice == "0") {
-        cout << "ÒÑÈ¡ÏûÅÅĞò¡£" << endl;
+        cout << "å·²å–æ¶ˆæ’åºã€‚" << endl;
         return -1;
     } else {
-        cout << "ÊäÈë´íÎó£¬ÅÅĞòÒÑÈ¡Ïû¡£" << endl;
+        cout << "è¾“å…¥é”™è¯¯ï¼Œæ’åºå·²å–æ¶ˆã€‚" << endl;
         return -1;
     }
 
@@ -113,36 +112,36 @@ int handleSortMenu(Node*& head) {
     return sortType;
 }
 
-// ÅÅĞò²¢Êä³ö
+// æ’åºå¹¶è¾“å‡º
 void sortAndPrint(Node*& head, int sortType) {
     if (head == nullptr) {
-        cout << "µ±Ç°Ã»ÓĞÔ¤Ô¼¼ÇÂ¼£¬ÎŞ·¨ÅÅĞò¡£" << endl;
+        cout << "å½“å‰æ²¡æœ‰é¢„çº¦è®°å½•ï¼Œæ— æ³•æ’åºã€‚" << endl;
         return;
     }
 
     if (sortType < 0 || sortType > 3) {
-        cout << "ÅÅĞòÀàĞÍÎŞĞ§¡£" << endl;
+        cout << "æ’åºç±»å‹æ— æ•ˆã€‚" << endl;
         return;
     }
 
     string typeName;
     if (sortType == 0) {
-        typeName = "Ô¤Ô¼±àºÅ";
+        typeName = "é¢„çº¦ç¼–å·";
     } else if (sortType == 1) {
-        typeName = "×ùÎ»ºÅ";
+        typeName = "åº§ä½å·";
     } else if (sortType == 2) {
-        typeName = "Ô¤Ô¼ÈÕÆÚ";
+        typeName = "é¢„çº¦æ—¥æœŸ";
     } else {
-        typeName = "Ô¤Ô¼Ğ¡Ê±";
+        typeName = "é¢„çº¦å°æ—¶";
     }
 
     sortList(head, sortType);
 
-    cout << "\nÒÑ°´" << typeName << "ÅÅĞò£º" << endl;
+    cout << "\nå·²æŒ‰" << typeName << "æ’åºï¼š" << endl;
     traverseList(head);
 }
 
-// ¼ì²âÁ´±íÖĞËùÓĞ»îÔ¾¼ÇÂ¼µÄ³åÍ»
+// æ£€æµ‹é“¾è¡¨ä¸­æ‰€æœ‰æ´»è·ƒè®°å½•çš„å†²çª
 vector<ConflictInfo> detectConflicts(const Node* head) {
     vector<ConflictInfo> result;
     vector<const Node*> activeNodes;
@@ -164,10 +163,10 @@ vector<ConflictInfo> detectConflicts(const Node* head) {
                 continue;
             }
 
-            // ×ùÎ»³åÍ»
+            // åº§ä½å†²çª
             if (a.seatNo == b.seatNo) {
                 ConflictInfo info{};
-                info.type = "×ùÎ»³åÍ»";
+                info.type = "åº§ä½å†²çª";
                 info.date = a.date;
                 info.hour = a.hour;
                 info.seatNo = a.seatNo;
@@ -177,10 +176,10 @@ vector<ConflictInfo> detectConflicts(const Node* head) {
                 result.push_back(info);
             }
 
-            // Ñ§ºÅ³åÍ»
+            // å­¦å·å†²çª
             if (a.studentId == b.studentId) {
                 ConflictInfo info{};
-                info.type = "Ñ§ºÅ³åÍ»";
+                info.type = "å­¦å·å†²çª";
                 info.date = a.date;
                 info.hour = a.hour;
                 info.seatNo = a.seatNo + " / " + b.seatNo;
@@ -195,16 +194,16 @@ vector<ConflictInfo> detectConflicts(const Node* head) {
     return result;
 }
 
-// Êä³ö³åÍ»¼ì²â½á¹û
+// è¾“å‡ºå†²çªæ£€æµ‹ç»“æœ
 int printConflicts(const Node* head) {
     vector<ConflictInfo> conflicts = detectConflicts(head);
 
     if (conflicts.empty()) {
-        cout << "Î´·¢ÏÖ×ùÎ»³åÍ»»òÑ§ºÅÊ±¶Î³åÍ»¡£" << endl;
+        cout << "æœªå‘ç°åº§ä½å†²çªæˆ–å­¦å·æ—¶æ®µå†²çªã€‚" << endl;
         return 0;
     }
 
-    cout << "¹²·¢ÏÖ " << conflicts.size() << " ¸ö³åÍ»£º" << endl;
+    cout << "å…±å‘ç° " << conflicts.size() << " ä¸ªå†²çªï¼š" << endl;
 
     for (size_t i = 0; i < conflicts.size(); ++i) {
         const ConflictInfo& c = conflicts[i];
@@ -212,15 +211,15 @@ int printConflicts(const Node* head) {
         cout << (i + 1) << ". [" << c.type << "] "
              << c.date << " "
              << c.hour << ":00-" << c.hour + 1 << ":00"
-             << "£¬Éæ¼°Ô¤Ô¼ " << c.firstId << " Óë " << c.secondId
-             << "£»×ùÎ»£º" << c.seatNo
-             << "£»Ñ§ºÅ£º" << c.studentId << endl;
+             << "ï¼Œæ¶‰åŠé¢„çº¦ " << c.firstId << " ä¸ " << c.secondId
+             << "ï¼›åº§ä½ï¼š" << c.seatNo
+             << "ï¼›å­¦å·ï¼š" << c.studentId << endl;
     }
 
     return static_cast<int>(conflicts.size());
 }
 
-// ¼ì²âÖ¸¶¨Ê±¶ÎÊÇ·ñ³åÍ»
+// æ£€æµ‹æŒ‡å®šæ—¶æ®µæ˜¯å¦å†²çª
 int checkSlotConflict(const Node* head,
                       const std::string& seatNo,
                       const std::string& studentId,
@@ -264,7 +263,7 @@ int checkSlotConflict(const Node* head,
     return OK;
 }
 
-// Êä³öÈÈÃÅÊ±¶Î TopN
+// è¾“å‡ºçƒ­é—¨æ—¶æ®µ TopN
 void printPopularHours(const Node* head, int topN) {
     map<int, int> hourCount;
 
@@ -277,7 +276,7 @@ void printPopularHours(const Node* head, int topN) {
     }
 
     if (hourCount.empty()) {
-        cout << "\nÔİÎŞ»îÔ¾Ô¤Ô¼£¬ÎŞ·¨Í³¼ÆÈÈÃÅÊ±¶Î¡£" << endl;
+        cout << "\næš‚æ— æ´»è·ƒé¢„çº¦ï¼Œæ— æ³•ç»Ÿè®¡çƒ­é—¨æ—¶æ®µã€‚" << endl;
         return;
     }
 
@@ -304,15 +303,15 @@ void printPopularHours(const Node* head, int topN) {
 
     int n = min(topN, static_cast<int>(stats.size()));
 
-    cout << "\nÈÈÃÅÊ±¶Î Top" << n << "£º" << endl;
+    cout << "\nçƒ­é—¨æ—¶æ®µ Top" << n << "ï¼š" << endl;
     for (int i = 0; i < n; ++i) {
         cout << "  " << stats[i].hour << ":00-"
              << stats[i].hour + 1 << ":00  "
-             << stats[i].count << " ´Î" << endl;
+             << stats[i].count << " æ¬¡" << endl;
     }
 }
 
-// Êä³ö×ùÎ»Ê¹ÓÃ´ÎÊı TopN
+// è¾“å‡ºåº§ä½ä½¿ç”¨æ¬¡æ•° TopN
 void printSeatUsage(const Node* head, int topN) {
     map<string, int> seatCount;
 
@@ -325,7 +324,7 @@ void printSeatUsage(const Node* head, int topN) {
     }
 
     if (seatCount.empty()) {
-        cout << "\nÔİÎŞ»îÔ¾Ô¤Ô¼£¬ÎŞ·¨Í³¼Æ×ùÎ»Ê¹ÓÃÇé¿ö¡£" << endl;
+        cout << "\næš‚æ— æ´»è·ƒé¢„çº¦ï¼Œæ— æ³•ç»Ÿè®¡åº§ä½ä½¿ç”¨æƒ…å†µã€‚" << endl;
         return;
     }
 
@@ -352,9 +351,9 @@ void printSeatUsage(const Node* head, int topN) {
 
     int n = min(topN, static_cast<int>(stats.size()));
 
-    cout << "\n×ùÎ»Ê¹ÓÃ Top" << n << "£º" << endl;
+    cout << "\nåº§ä½ä½¿ç”¨ Top" << n << "ï¼š" << endl;
     for (int i = 0; i < n; ++i) {
         cout << "  " << stats[i].seatNo << "  "
-             << stats[i].count << " ´Î" << endl;
+             << stats[i].count << " æ¬¡" << endl;
     }
 }
