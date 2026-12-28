@@ -17,7 +17,8 @@ void showMenu()
     cout << "    [3] 修改预约      [4] 取消预约" << endl;
     cout << "    [5] 预约签到      [6] 删除记录" << endl;
     cout << "    [7] 预约排序      [8] 数据统计" << endl;
-    cout << "    [9] 保存数据      [0] 退出系统" << endl;
+    cout << "    [9] 保存数据       [10] 加载数据" << endl;
+    cout << "    [0] 退出系统" << endl;
     cout << endl;
     cout << "========================================" << endl;
     cout << "  请选择操作：";
@@ -246,6 +247,10 @@ int main()
         {
             cout << "进入保存数据功能" << endl;
         }
+        else if (choice == "10")
+        {
+            cout << "加载数据功能暂未接入。" << endl;
+        }
         else if ( choice == "0" )
         {
             cout << "感谢使用，再见！" << endl;
@@ -253,7 +258,7 @@ int main()
         }
         else
         {
-            cout << "输入错误，请输入0至9之间的数字！" << endl;
+            cout << "输入错误，请输入0至10之间的数字！" << endl;
         }
         cout << endl;
     }
