@@ -1,6 +1,8 @@
 #include <iostream>
 #include <windows.h>
 #include <string>
+#include "booking.h"
+#include "business.h"
 using namespace std;
 
 // 显示系统主菜单
@@ -27,6 +29,8 @@ int main()
     SetConsoleCP ( 65001 );
 
     string choice;
+    Node* head = nullptr;
+    initList ( head );
 
     while ( true )
     {
@@ -37,29 +41,198 @@ int main()
             break;
         }
 
-        if ( choice == "1" )
+        if (choice == "1")
         {
-            cout << "进入座位预约功能" << endl;
+            Reservation r{};
+            string hourText;
+            string newId;
+            string message;
+
+            cout << "\n========== 座位预约 ==========" << endl;
+
+            cout << "请输入座位号（如A01）：";
+            getline(cin, r.seatNo);
+
+            cout << "请输入学号：";
+            getline(cin, r.studentId);
+
+            cout << "请输入姓名：";
+            getline(cin, r.name);
+
+            cout << "请输入预约日期（YYYY-MM-DD）：";
+            getline(cin, r.date);
+
+            cout << "请输入预约小时（8-22）：";
+            getline(cin, hourText);
+
+            if (!parseHour(hourText, r.hour))
+            {
+                cout << "预约时间输入有误！" << endl;
+            }
+            else
+            {
+                bookSeat(head, r, newId, message);
+                cout << message << endl;
+            }
         }
-        else if ( choice == "2" )
+        else if (choice == "2")
         {
-            cout << "进入预约查询功能" << endl;
+            string id;
+            string message;
+            Reservation r{};
+
+            cout << "\n========== 预约查询 ==========" << endl;
+            cout << "请输入预约编号（直接回车查询全部）：";
+            getline(cin, id);
+
+            if (id.empty())
+            {
+                traverseList(head);
+            }
+            else
+            {
+                int result = queryById(head, id, r, message);
+
+                if (result == OK)
+                {
+                    cout << "预约编号：" << r.id << endl;
+                    cout << "座位号：" << r.seatNo << endl;
+                    cout << "学号：" << r.studentId << endl;
+                    cout << "姓名：" << r.name << endl;
+                    cout << "预约日期：" << r.date << endl;
+                    cout << "预约小时：" << r.hour << ":00" << endl;
+                    cout << "预约状态：" << r.status << endl;
+                }
+                else
+                {
+                    cout << message << endl;
+                }
+            }
         }
-        else if ( choice == "3" )
+        else if (choice == "3")
         {
-            cout << "进入修改预约功能" << endl;
+            string id;
+            string message;
+            string input;
+            Reservation r{};
+
+            cout << "\n========== 修改预约 ==========" << endl;
+            cout << "请输入需要修改的预约编号：";
+            getline(cin, id);
+
+            int result = queryById(head, id, r, message);
+
+            if (result != OK)
+            {
+                cout << message << endl;
+            }
+            else if (r.status != STATUS_RESERVED)
+            {
+                cout << "只有已预约的记录可以修改！" << endl;
+            }
+            else
+            {
+                cout << "直接按回车可保留原有信息。" << endl;
+
+                cout << "座位号（当前为 " << r.seatNo << "）：";
+                getline(cin, input);
+                if (!input.empty())
+                {
+                    r.seatNo = input;
+                }
+
+                cout << "姓名（当前为 " << r.name << "）：";
+                getline(cin, input);
+                if (!input.empty())
+                {
+                    r.name = input;
+                }
+
+                cout << "日期（当前为 " << r.date << "）：";
+                getline(cin, input);
+                if (!input.empty())
+                {
+                    r.date = input;
+                }
+
+                cout << "预约小时（当前为 " << r.hour << "）：";
+                getline(cin, input);
+
+                if (!input.empty() && !parseHour(input, r.hour))
+                {
+                    cout << "预约时间输入有误！" << endl;
+                }
+                else
+                {
+                    modifyReservation(head, id, r, message);
+                    cout << message << endl;
+                }
+            }
         }
-        else if ( choice == "4" )
+        else if (choice == "4")
         {
-            cout << "进入取消预约功能" << endl;
+            string id;
+            string message;
+
+            cout << "\n========== 取消预约 ==========" << endl;
+            cout << "请输入需要取消的预约编号：";
+            getline(cin, id);
+
+            cancelReservation(head, id, message);
+            cout << message << endl;
         }
-        else if ( choice == "5" )
+        else if (choice == "5")
         {
-            cout << "进入预约签到功能" << endl;
+            string id;
+            string message;
+
+            cout << "\n========== 预约签到 ==========" << endl;
+            cout << "请输入需要签到的预约编号：";
+            getline(cin, id);
+
+            checkIn(head, id, message);
+            cout << message << endl;
         }
-        else if ( choice == "6" )
+        else if (choice == "6")
         {
-            cout << "进入删除记录功能" << endl;
+            string id;
+            string message;
+            string confirm;
+            Reservation r{};
+
+            cout << "\n========== 删除记录 ==========" << endl;
+            cout << "请输入需要删除的预约编号：";
+            getline(cin, id);
+
+            int result = queryById(head, id, r, message);
+
+            if (result != OK)
+            {
+                cout << message << endl;
+            }
+            else
+            {
+                cout << "预约编号：" << r.id << endl;
+                cout << "座位号：" << r.seatNo << endl;
+                cout << "学号：" << r.studentId << endl;
+                cout << "姓名：" << r.name << endl;
+                cout << "预约日期：" << r.date << endl;
+                cout << "预约小时：" << r.hour << ":00" << endl;
+                cout << "预约状态：" << r.status << endl;
+
+                cout << "确认删除该记录吗？（Y/N）：";
+                getline(cin, confirm);
+
+                if (confirm == "Y" || confirm == "y")
+                {
+                    deleteReservation(head, id, message);
+                    cout << message << endl;
+                }
+                else
+                {
+                    cout << "已取消删除操作。" << endl;
+                }
+            }
         }
         else if ( choice == "7" )
         {
@@ -84,6 +257,8 @@ int main()
         }
         cout << endl;
     }
+
+    destroyList ( head );
 
     return 0;
 }
