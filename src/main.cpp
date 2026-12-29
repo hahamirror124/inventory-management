@@ -3,6 +3,7 @@
 #include <string>
 #include "booking.h"
 #include "business.h"
+#include "stat.h"
 using namespace std;
 
 // 显示系统主菜单
@@ -235,13 +236,13 @@ int main()
                 }
             }
         }
-        else if ( choice == "7" )
+        else if (choice == "7")
         {
-            cout << "进入预约排序功能" << endl;
+            handleSortMenu(head);
         }
-        else if ( choice == "8" )
+        else if (choice == "8")
         {
-            cout << "进入数据统计功能" << endl;
+            printStatistics(head);
         }
         else if ( choice == "9" )
         {
