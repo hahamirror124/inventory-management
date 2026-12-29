@@ -1,72 +1,68 @@
-#ifndef STATISTICS_H
-#define STATISTICS_H
+#ifndef STAT_H
+#define STAT_H
 
 #include <string>
 #include <vector>
-
 #include "booking.h"
 #include "business.h"
 
-// Ô¤Ô¼Í³¼Æ¸ÅÀÀ
+// ç»Ÿè®¡æ¦‚è§ˆ
 struct StatisticsSummary {
-    int totalRecords;      // ×Ü¼ÇÂ¼Êı
-    int reservedCount;     // ÒÑÔ¤Ô¼ÊıÁ¿
-    int checkedInCount;    // ÒÑÇ©µ½ÊıÁ¿
-    int cancelledCount;    // ÒÑÈ¡ÏûÊıÁ¿
-    int activeCount;       // Õ¼ÓÃÊ±¶ÎµÄ»îÔ¾¼ÇÂ¼Êı£ºÒÑÔ¤Ô¼ + ÒÑÇ©µ½
-    int uniqueSeats;       // »îÔ¾¼ÇÂ¼Éæ¼°µÄ×ùÎ»Êı
-    int uniqueStudents;    // »îÔ¾¼ÇÂ¼Éæ¼°µÄÑ§ºÅÊı
-    int uniqueDates;       // »îÔ¾¼ÇÂ¼Éæ¼°µÄÈÕÆÚÊı
-    int conflictCount;     // ¼ì²âµ½µÄ³åÍ»ÊıÁ¿
+    int totalRecords;      // æ€»è®°å½•æ•°ï¼ŒåŒ…å«å·²å–æ¶ˆå†å²
+    int reservedCount;     // å·²é¢„çº¦æ•°é‡
+    int checkedInCount;    // å·²ç­¾åˆ°æ•°é‡
+    int cancelledCount;    // å·²å–æ¶ˆæ•°é‡
+    int activeCount;       // æœ‰æ•ˆå ç”¨ï¼šå·²é¢„çº¦ + å·²ç­¾åˆ°
+    int uniqueSeats;       // æ´»è·ƒè®°å½•æ¶‰åŠçš„åº§ä½æ•°
+    int uniqueStudents;    // æ´»è·ƒè®°å½•æ¶‰åŠçš„å­¦å·æ•°
+    int uniqueDates;       // æ´»è·ƒè®°å½•æ¶‰åŠçš„æ—¥æœŸæ•°
+    int conflictCount;     // æ£€æµ‹åˆ°çš„å†²çªæ•°é‡
 };
 
-// ³åÍ»ĞÅÏ¢
+// å†²çªä¿¡æ¯
 struct ConflictInfo {
-    std::string type;       // ³åÍ»ÀàĞÍ£º×ùÎ»³åÍ» / Ñ§ºÅ³åÍ»
-    std::string date;       // ÈÕÆÚ
-    int hour;               // Ğ¡Ê±
-    std::string seatNo;     // Éæ¼°×ùÎ»ºÅ
-    std::string studentId;  // Éæ¼°Ñ§ºÅ
-    std::string firstId;    // µÚÒ»ÌõÔ¤Ô¼±àºÅ
-    std::string secondId;   // µÚ¶şÌõÔ¤Ô¼±àºÅ
+    std::string type;       // å†²çªç±»å‹ï¼šåº§ä½å†²çª / å­¦å·å†²çª
+    std::string date;       // æ—¥æœŸ
+    int hour;               // å°æ—¶
+    std::string seatNo;     // æ¶‰åŠåº§ä½
+    std::string studentId;  // æ¶‰åŠå­¦å·
+    std::string firstId;    // ç¬¬ä¸€æ¡é¢„çº¦ç¼–å·
+    std::string secondId;   // ç¬¬äºŒæ¡é¢„çº¦ç¼–å·
 };
 
-// Ğ¡Ê±Í³¼Æ
+// çƒ­é—¨æ—¶æ®µç»Ÿè®¡é¡¹
 struct HourStat {
     int hour;
     int count;
 };
 
-// ×ùÎ»Í³¼Æ
+// åº§ä½ä½¿ç”¨ç»Ÿè®¡é¡¹
 struct SeatStat {
     std::string seatNo;
     int count;
 };
 
-// ¼ÆËãÍ³¼Æ¸ÅÀÀ
+// è®¡ç®—ç»Ÿè®¡æ¦‚è§ˆ
 StatisticsSummary calculateStatistics(const Node* head);
 
-// Êä³öÍ³¼Æ¸ÅÀÀ¡¢ÈÈÃÅÊ±¶Î¡¢×ùÎ»Ê¹ÓÃÇé¿öÒÔ¼°³åÍ»¼ì²â½á¹û
+// è¾“å‡ºç»Ÿè®¡ç»“æœ
 void printStatistics(const Node* head);
 
-// ÅÅĞò²Ëµ¥£º¶ÁÈ¡ÓÃ»§Ñ¡Ôñ²¢µ÷ÓÃ sortList
-// ·µ»ØÖµ£º0-°´±àºÅ£¬1-°´×ùÎ»ºÅ£¬2-°´ÈÕÆÚ£¬3-°´Ğ¡Ê±£¬-1-È¡Ïû»òÊäÈëÎŞĞ§
+// æ’åºèœå•ï¼šè¿”å›æ’åºç±»å‹ï¼Œå–æ¶ˆæˆ–å¤±è´¥è¿”å› -1
 int handleSortMenu(Node*& head);
 
-// °´Ö¸¶¨ÀàĞÍÅÅĞò²¢Êä³öÅÅĞòºóµÄÁ´±í
-// sortType£º0-°´±àºÅ£¬1-°´×ùÎ»ºÅ£¬2-°´ÈÕÆÚ£¬3-°´Ğ¡Ê±
+// æ’åºå¹¶è¾“å‡º
 void sortAndPrint(Node*& head, int sortType);
 
-// ¼ì²âÁ´±íÖĞËùÓĞ»îÔ¾¼ÇÂ¼µÄ³åÍ»
-// ÅĞ¶Ï¹æÔò£ºÍ¬ÈÕÆÚ¡¢Í¬Ğ¡Ê±ÏÂ£¬×ùÎ»ºÅÏàÍ¬Îª×ùÎ»³åÍ»£¬Ñ§ºÅÏàÍ¬ÎªÑ§ºÅ³åÍ»
+// æ£€æµ‹é“¾è¡¨ä¸­æ‰€æœ‰æ´»è·ƒè®°å½•çš„å†²çª
 std::vector<ConflictInfo> detectConflicts(const Node* head);
 
-// Êä³ö³åÍ»¼ì²â½á¹û£¬·µ»Ø³åÍ»ÊıÁ¿
+// è¾“å‡ºå†²çªæ£€æµ‹ç»“æœï¼Œè¿”å›å†²çªæ•°é‡
 int printConflicts(const Node* head);
 
-// ¼ì²âÖ¸¶¨Ê±¶ÎÊÇ·ñ³åÍ»
-// ·µ»Ø OK¡¢SEAT_CONFLICT »ò STUDENT_CONFLICT
-// skip ÓÃÓÚĞŞ¸ÄÔ¤Ô¼Ê±Ìø¹ıµ±Ç°¼ÇÂ¼×ÔÉí
+// æ£€æµ‹æŒ‡å®šæ—¶æ®µæ˜¯å¦å†²çª
+// seatNo æˆ– studentId ä¸ºç©ºè¡¨ç¤ºä¸æ£€æŸ¥è¯¥æ¡ä»¶
+// skip ç”¨äºä¿®æ”¹é¢„çº¦æ—¶æ’é™¤å½“å‰è®°å½•è‡ªèº«
 int checkSlotConflict(const Node* head,
                       const std::string& seatNo,
                       const std::string& studentId,
@@ -74,10 +70,10 @@ int checkSlotConflict(const Node* head,
                       int hour,
                       const Node* skip);
 
-// Êä³öÈÈÃÅÊ±¶Î TopN
-void printPopularHours(const Node* head, int topN = 5);
+// è¾“å‡ºçƒ­é—¨æ—¶æ®µ TopN
+void printPopularHours(const Node* head, int topN);
 
-// Êä³ö×ùÎ»Ê¹ÓÃ´ÎÊı TopN
-void printSeatUsage(const Node* head, int topN = 5);
+// è¾“å‡ºåº§ä½ä½¿ç”¨æ¬¡æ•° TopN
+void printSeatUsage(const Node* head, int topN);
 
-#endif // STATISTICS_H
+#endif // STAT_H
