@@ -2,6 +2,7 @@
 #include<vector>
 #include "booking.h"
 #include "business.h"
+#include "stat.h"
 using namespace std;
 
 // 返回码 
@@ -126,37 +127,35 @@ bool isActiveStatus(string status){
 
 // 生成下一个预约编号
 bool generateReservationId(Node* head,string& idOut){
-    long long maxn=0;
+    // 编号的数字部分用字符串比较大小，不受整数范围限制
+    string maxDigits="0";
     for(Node* p=head;p!=nullptr;p=p->next){
         // 已取消记录的编号也参与取最大值
         string id=trimText(p->data.id);
-        // 跳过非法或过长的编号，避免数字计算溢出
-        if(!isValidReservationId(id) || id.size()>19) continue;
-        long long n=0;
-        for(int i=1;i<(int)id.size();i++) n=n*10+(id[i]-'0');
-        if(n>maxn) maxn=n;
+        if(!isValidReservationId(id)) continue;
+        // 去掉数字部分的前导零，再按长度和字典序比较数值
+        string digits=id.substr(1);
+        int first=0;
+        while(first+1<(int)digits.size() && digits[first]=='0') first++;
+        digits=digits.substr(first);
+        if(digits.size()>maxDigits.size()
+           || (digits.size()==maxDigits.size() && digits>maxDigits)){
+            maxDigits=digits;
+        }
     }
-    string ans=to_string(maxn+1);
+    // 对十进制字符串加一，避免大编号加一时发生整数溢出
+    string ans=maxDigits;
+    int i=(int)ans.size()-1;
+    while(i>=0 && ans[i]=='9'){
+        ans[i]='0';
+        i--;
+    }
+    if(i>=0) ans[i]++;
+    else ans="1"+ans;
     // 补足四位编号
     while(ans.size()<4) ans="0"+ans;
     idOut="R"+ans;
     return true;
-}
-
-// 检查预约时段是否冲突
-int checkConflict(Node* head,string seatNo,string studentId,string date,int hour,Node* skip){
-    bool studentConflict=false;
-    for(Node* p=head;p!=nullptr;p=p->next){
-        if(p==skip) continue;
-        // 已取消的记录不占用时段
-        if(!isActiveStatus(p->data.status)) continue;
-        if(p->data.date!=date || p->data.hour!=hour) continue;
-        if(p->data.seatNo==seatNo) return SEAT_CONFLICT;
-        // 暂存学号冲突，优先返回座位冲突
-        if(p->data.studentId==studentId) studentConflict=true;
-    }
-    if(studentConflict) return STUDENT_CONFLICT;
-    return OK;
 }
 
 // 按编号查找预约记录
@@ -206,7 +205,8 @@ int bookSeat(Node*& head,Reservation input,string& newId,string& message){
         return INVALID_INPUT;
     }
 
-    int code=checkConflict(head,seatNo,studentId,date,input.hour,nullptr);
+    // 新增预约通过成员4的接口检查冲突，当前没有需要排除的记录
+    int code=checkSlotConflict(head,seatNo,studentId,date,input.hour,nullptr);
     if(code==SEAT_CONFLICT){
         message="预约失败：该座位在此时段已被预约";
         return SEAT_CONFLICT;
@@ -348,7 +348,8 @@ int modifyReservation(Node* head,string id,Reservation newValues,string& message
     // 时段信息变化时才需要重新检查冲突
     bool slotChanged=(seatNo!=p->data.seatNo) || (date!=p->data.date) || (newValues.hour!=p->data.hour);
     if(slotChanged){
-        code=checkConflict(head,seatNo,p->data.studentId,date,newValues.hour,p);
+        // 修改预约时把当前记录作为skip传入，排除自身
+        code=checkSlotConflict(head,seatNo,p->data.studentId,date,newValues.hour,p);
         if(code==SEAT_CONFLICT){
             message="修改失败：该座位在此时段已被预约";
             return SEAT_CONFLICT;
