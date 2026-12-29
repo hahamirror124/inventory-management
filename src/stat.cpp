@@ -1,10 +1,13 @@
 #include "stat.h"
+#include "business.h"
 #include <iostream>
+#include <iomanip>
 #include <map>
 #include <set>
 #include <vector>
 #include <algorithm>
 #include <string>
+
 using namespace std;
 
 // 计算统计概览
@@ -28,6 +31,7 @@ StatisticsSummary calculateStatistics(const Node* head) {
             ++summary.cancelledCount;
         }
 
+        // 只有“已预约”和“已签到”属于有效占用
         if (isActiveStatus(r.status)) {
             ++summary.activeCount;
             seats.insert(r.seatNo);
@@ -46,19 +50,38 @@ StatisticsSummary calculateStatistics(const Node* head) {
     return summary;
 }
 
-// 输出统计概览
+// 输出统计结果
 void printStatistics(const Node* head) {
     StatisticsSummary summary = calculateStatistics(head);
 
     cout << "\n========== 数据统计 ==========" << endl;
+
+    if (head == nullptr) {
+        cout << "当前没有预约记录，以下统计结果均为0。" << endl;
+    }
+
     cout << "总记录数：" << summary.totalRecords << endl;
-    cout << "已预约：" << summary.reservedCount
-         << "，已签到：" << summary.checkedInCount
-         << "，已取消：" << summary.cancelledCount << endl;
-    cout << "活跃记录数（已预约 + 已签到）：" << summary.activeCount << endl;
+
+    cout << "按状态统计：已预约 " << summary.reservedCount
+         << "，已签到 " << summary.checkedInCount
+         << "，已取消 " << summary.cancelledCount << endl;
+
+    cout << "有效占用记录数（已预约+已签到）：" << summary.activeCount << endl;
+    cout << "已取消历史记录数：" << summary.cancelledCount << endl;
+
     cout << "活跃座位数：" << summary.uniqueSeats
          << "，活跃学号数：" << summary.uniqueStudents
          << "，活跃日期数：" << summary.uniqueDates << endl;
+
+    if (summary.totalRecords > 0) {
+        double ratio = 100.0 * summary.activeCount / summary.totalRecords;
+        cout << fixed << setprecision(1)
+             << "有效占用占比（有效占用/总记录）："
+             << ratio << "%" << endl;
+    } else {
+        cout << "有效占用占比（有效占用/总记录）：0.0%" << endl;
+    }
+
     cout << "冲突数量：" << summary.conflictCount << endl;
 
     printPopularHours(head, 5);
@@ -229,25 +252,30 @@ int checkSlotConflict(const Node* head,
 
     const Node* p = head;
     while (p != nullptr) {
+        // 修改预约时排除当前记录自身
         if (p == skip) {
             p = p->next;
             continue;
         }
 
+        // 已取消记录不占用时段
         if (!isActiveStatus(p->data.status)) {
             p = p->next;
             continue;
         }
 
+        // 日期或小时不同，不冲突
         if (p->data.date != date || p->data.hour != hour) {
             p = p->next;
             continue;
         }
 
+        // 座位冲突优先返回
         if (!seatNo.empty() && p->data.seatNo == seatNo) {
             return SEAT_CONFLICT;
         }
 
+        // 记录学号冲突，继续扫描，保证座位冲突优先
         if (!studentId.empty() && p->data.studentId == studentId) {
             studentConflict = true;
         }
