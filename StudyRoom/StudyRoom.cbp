@@ -35,6 +35,8 @@
 		<Unit filename="../src/booking.h" />
 		<Unit filename="../src/business.cpp" />
 		<Unit filename="../src/business.h" />
+		<Unit filename="../src/file.cpp" />
+		<Unit filename="../src/file.h" />
 		<Unit filename="../src/main.cpp" />
 		<Unit filename="../src/stat.cpp" />
 		<Unit filename="../src/stat.h" />
