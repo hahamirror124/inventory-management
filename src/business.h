@@ -1,68 +1,70 @@
-#ifndef BUSINESS_H
-#define BUSINESS_H
-
 #include <string>
 #include <vector>
 
 #include "booking.h"
 
-// ·µ»ØÂë£º³É¹¦¡¢ÊäÈëÎŞĞ§¡¢Î´ÕÒµ½¡¢±àºÅÖØ¸´¡¢×ùÎ»³åÍ»¡¢Ñ§ºÅÊ±¼ä³åÍ»¡¢×´Ì¬²»ÔÊĞí¡¢ÏµÍ³´íÎó
+// è¿”å›ç ï¼šæˆåŠŸã€è¾“å…¥æ— æ•ˆã€æœªæ‰¾åˆ°ã€ç¼–å·é‡å¤ã€åº§ä½å†²çªã€å­¦å·æ—¶é—´å†²çªã€çŠ¶æ€ä¸å…è®¸ã€ç³»ç»Ÿé”™è¯¯
 extern int OK, INVALID_INPUT, NOT_FOUND, DUPLICATE_ID;
 extern int SEAT_CONFLICT, STUDENT_CONFLICT, INVALID_STATE, SYSTEM_ERROR;
 
-// Èı¸ö¿É±£´æµÄÔ¤Ô¼×´Ì¬£ºÒÑÔ¤Ô¼¡¢ÒÑÇ©µ½¡¢ÒÑÈ¡Ïû
+// ä¸‰ä¸ªå¯ä¿å­˜çš„é¢„çº¦çŠ¶æ€ï¼šå·²é¢„çº¦ã€å·²ç­¾åˆ°ã€å·²å–æ¶ˆ
 extern std::string STATUS_RESERVED;
 extern std::string STATUS_CHECKED_IN;
 extern std::string STATUS_CANCELLED;
 
-// È¥µô×Ö·û´®Ê×Î²µÄ¿Õ°××Ö·û£¬ÖĞ¼äµÄ¿Õ°×±£Áô
+// å»æ‰å­—ç¬¦ä¸²é¦–å°¾çš„ç©ºç™½å­—ç¬¦ï¼Œä¸­é—´çš„ç©ºç™½ä¿ç•™
 std::string trimText(std::string text);
 
-// Ô¤Ô¼±àºÅ£ºR ¼ÓÖÁÉÙ 4 Î»Êı×Ö£¬Èç R0001
+// é¢„çº¦ç¼–å·ï¼šR åŠ è‡³å°‘ 4 ä½æ•°å­—ï¼Œå¦‚ R0001
 bool isValidReservationId(std::string text);
 
-// ×ùÎ»ºÅ£ºÒ»¸ö´óĞ´×ÖÄ¸¼ÓÁ½Î»Êı×Ö£¬±àºÅ·¶Î§ 01~99£¬Èç A01
+// åº§ä½å·ï¼šä¸€ä¸ªå¤§å†™å­—æ¯åŠ ä¸¤ä½æ•°å­—ï¼Œç¼–å·èŒƒå›´ 01~99ï¼Œå¦‚ A01
 bool isValidSeatNo(std::string text);
 
-// Ñ§ºÅ£º5~12 Î»Êı×Ö
+// å­¦å·ï¼š5~12 ä½æ•°å­—
 bool isValidStudentId(std::string text);
 
-// ĞÕÃû£ºÈ¥Ê×Î²¿Õ°×ºó²»ÄÜÎª¿Õ£¬²»ÄÜº¬Ó¢ÎÄ¶ººÅ¡¢Ë«ÒıºÅ¡¢»Ø³µ»ò»»ĞĞ
+// å§“åï¼šå»é¦–å°¾ç©ºç™½åä¸èƒ½ä¸ºç©ºï¼Œä¸èƒ½å«è‹±æ–‡é€—å·ã€åŒå¼•å·æˆ– ASCII æ§åˆ¶å­—ç¬¦
 bool isValidName(std::string text);
 
-// ÈÕÆÚ£ºÕæÊµ´æÔÚµÄ YYYY-MM-DD ÈÕÆÚ
+// æ—¥æœŸï¼šçœŸå®å­˜åœ¨çš„ YYYY-MM-DD æ—¥æœŸ
 bool isValidDate(std::string text);
 
-// Ğ¡Ê±£º½âÎö×Ö·û´®²¢¼ì²é·¶Î§ 8~22£¬³É¹¦Ê±Í¨¹ı hourOut ·µ»ØĞ¡Ê±
+// å°æ—¶ï¼šè§£æå­—ç¬¦ä¸²å¹¶æ£€æŸ¥èŒƒå›´ 8~22ï¼ŒæˆåŠŸæ—¶é€šè¿‡ hourOut è¿”å›å°æ—¶
 bool parseHour(std::string text, int& hourOut);
 
-// ÊÇ·ñÎªÕ¼ÓÃÊ±¶ÎµÄ×´Ì¬£ºÒÑÔ¤Ô¼¡¢ÒÑÇ©µ½
+// æ˜¯å¦ä¸ºå ç”¨æ—¶æ®µçš„çŠ¶æ€ï¼šå·²é¢„çº¦ã€å·²ç­¾åˆ°
 bool isActiveStatus(std::string status);
 
-// É¨ÃèÁ´±íÉú³ÉÏÂÒ»¸öÔ¤Ô¼±àºÅ£¬³É¹¦Ê±Í¨¹ı idOut ·µ»Ø±àºÅ
+// æ‰«æé“¾è¡¨ç”Ÿæˆä¸‹ä¸€ä¸ªé¢„çº¦ç¼–å·ï¼ŒæˆåŠŸæ—¶é€šè¿‡ idOut è¿”å›ç¼–å·
 bool generateReservationId(Node* head, std::string& idOut);
 
-// ĞÂÔöÔ¤Ô¼£¬³É¹¦Ê±Í¨¹ı newId ·µ»ØĞÂ±àºÅ
+// æ–°å¢é¢„çº¦ï¼ŒæˆåŠŸæ—¶é€šè¿‡ newId è¿”å›æ–°ç¼–å·
 int bookSeat(Node*& head, Reservation input, std::string& newId, std::string& message);
 
-// °´Ô¤Ô¼±àºÅ²éÑ¯Ò»Ìõ¼ÇÂ¼£¬³É¹¦Ê±°Ñ¼ÇÂ¼¸±±¾Ğ´Èë out
+// æŒ‰é¢„çº¦ç¼–å·æŸ¥è¯¢ä¸€æ¡è®°å½•ï¼ŒæˆåŠŸæ—¶æŠŠè®°å½•å‰¯æœ¬å†™å…¥ out
 int queryById(Node* head, std::string rawId, Reservation& out, std::string& message);
 
-// °´Ìõ¼ş×éºÏ²éÑ¯£º×Ö·û´®Îª¿Õ»òĞ¡Ê±Îª 0 ±íÊ¾¸ÃÌõ¼ş²»ÏŞ£¬records ·µ»ØÃüÖĞµÄ¼ÇÂ¼¸±±¾
+// æŒ‰æ¡ä»¶ç»„åˆæŸ¥è¯¢ï¼šå­—ç¬¦ä¸²ä¸ºç©ºæˆ–å°æ—¶ä¸º 0 è¡¨ç¤ºè¯¥æ¡ä»¶ä¸é™ï¼Œrecords è¿”å›å‘½ä¸­çš„è®°å½•å‰¯æœ¬
 int queryRecords(Node* head, std::string idText, std::string studentIdText,
                  std::string seatNoText, std::string dateText, int hour,
                  std::vector<Reservation>& records, std::string& message);
 
-// ĞŞ¸ÄÒÑÔ¤Ô¼¼ÇÂ¼µÄ×ùÎ»ºÅ¡¢ÈÕÆÚ¡¢Ğ¡Ê±ºÍĞÕÃû£¬ÆäËû×Ö¶Î²»±ä
+// ä¿®æ”¹å·²é¢„çº¦è®°å½•çš„åº§ä½å·ã€æ—¥æœŸã€å°æ—¶å’Œå§“åï¼Œå…¶ä»–å­—æ®µä¸å˜
 int modifyReservation(Node* head, std::string id, Reservation newValues, std::string& message);
 
-// Ô¤Ô¼Ç©µ½£ºÖ»ÓĞÒÑÔ¤Ô¼µÄ¼ÇÂ¼¿ÉÒÔÇ©µ½
+// æ¢å¤å·²å–æ¶ˆçš„é¢„çº¦ï¼šæ¢å¤åé‡æ–°å ç”¨åŸåº§ä½å’Œæ—¶æ®µï¼Œéœ€è¦é‡æ–°æ£€æŸ¥å†²çª
+int restoreReservation(Node* head, std::string id, std::string& message);
+
+// é¢„çº¦è½¬è®©ï¼šåªæ”¹å·²é¢„çº¦è®°å½•çš„å­¦å·å’Œå§“åï¼ŒåŸå­¦å·é‡Šæ”¾æ—¶æ®µï¼Œæ–°å­¦å·å ç”¨æ—¶æ®µ
+int transferReservation(Node* head, std::string id, std::string newStudentId,
+                        std::string newName, std::string& message);
+
+// é¢„çº¦ç­¾åˆ°ï¼šåªæœ‰å·²é¢„çº¦çš„è®°å½•å¯ä»¥ç­¾åˆ°
 int checkIn(Node* head, std::string id, std::string& message);
 
-// È¡ÏûÔ¤Ô¼£ºÖ»ÓĞÒÑÔ¤Ô¼µÄ¼ÇÂ¼¿ÉÒÔÈ¡Ïû£¬¼ÇÂ¼±£Áô
+// å–æ¶ˆé¢„çº¦ï¼šåªæœ‰å·²é¢„çº¦çš„è®°å½•å¯ä»¥å–æ¶ˆï¼Œè®°å½•ä¿ç•™
 int cancelReservation(Node* head, std::string id, std::string& message);
 
-// °´Ô¤Ô¼±àºÅÉ¾³ı¼ÇÂ¼£ºÈÎÒâ×´Ì¬¾ù¿ÉÉ¾³ı£¬³É¹¦ºó»áÊÍ·Å½áµã
+// æŒ‰é¢„çº¦ç¼–å·åˆ é™¤è®°å½•ï¼šä»»æ„çŠ¶æ€å‡å¯åˆ é™¤ï¼ŒæˆåŠŸåä¼šé‡Šæ”¾ç»“ç‚¹
 int deleteReservation(Node*& head, std::string rawId, std::string& message);
-
-#endif // BUSINESS_H
