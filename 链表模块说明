@@ -1,0 +1,21 @@
+# 链表模块说明（供设计报告整合）
+
+## 一、主要数据结构
+
+系统以手写单链表存储预约记录，没有使用 `std::list`。
+
+```cpp
+struct Reservation {
+    string id;          // 预约编号，如 R0001
+    string seatNo;      // 座位号，如 A01
+    string studentId;   // 学号
+    string name;        // 姓名
+    string date;        // 日期 YYYY-MM-DD
+    int hour;           // 8-22
+    string status;      // 已预约 / 已签到 / 已取消
+};
+
+struct Node {
+    Reservation data;
+    Node* next;
+};
