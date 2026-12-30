@@ -412,6 +412,88 @@ int cancelReservation(Node* head,string id,string& message){
     return OK;
 }
 
+// 恢复已取消的预约，记录编号、座位、学号、姓名、日期和小时保持不变
+int restoreReservation(Node* head,string id,string& message){
+    message="";
+    int code=OK;
+    Node* p=findReservation(head,id,code,message);
+    if(p==nullptr) return code;
+    if(p->data.status!=STATUS_CANCELLED){
+        message="恢复失败：只有已取消的记录可以恢复";
+        return INVALID_STATE;
+    }
+
+    // 已取消的记录不占用时段，恢复前要像新增预约一样重新检查冲突
+    code=checkSlotConflict(head,p->data.seatNo,p->data.studentId,
+                           p->data.date,p->data.hour,p);
+    if(code==SEAT_CONFLICT){
+        message="恢复失败：该座位在此时段已被预约";
+        return SEAT_CONFLICT;
+    }
+    if(code==STUDENT_CONFLICT){
+        message="恢复失败：该学号在此时段已有预约";
+        return STUDENT_CONFLICT;
+    }
+    if(code!=OK){
+        message="恢复失败：时段冲突检测异常";
+        return SYSTEM_ERROR;
+    }
+
+    p->data.status=STATUS_RESERVED;
+    message="恢复成功：预约 "+p->data.id+" 已恢复为已预约";
+    return OK;
+}
+
+// 预约转让：保持座位、日期、小时和预约编号不变，只更换学号和姓名
+int transferReservation(Node* head,string id,string newStudentId,string newName,
+                        string& message){
+    message="";
+    int code=OK;
+    Node* p=findReservation(head,id,code,message);
+    if(p==nullptr) return code;
+    if(p->data.status!=STATUS_RESERVED){
+        message="转让失败：只有已预约的记录可以转让";
+        return INVALID_STATE;
+    }
+
+    string studentId=trimText(newStudentId);
+    string name=trimText(newName);
+    if(!isValidStudentId(studentId)){
+        message="转让失败：新学号应为 5~12 位数字";
+        return INVALID_INPUT;
+    }
+    if(!isValidName(name)){
+        message="转让失败：新姓名为空或含有英文逗号、双引号、控制字符";
+        return INVALID_INPUT;
+    }
+    if(studentId==p->data.studentId){
+        message="转让失败：新学号不能与原学号相同";
+        return INVALID_INPUT;
+    }
+
+    // 预约仍在原座位和原时段，当前记录作为skip排除，再检查新学号是否已有预约
+    code=checkSlotConflict(head,p->data.seatNo,studentId,
+                           p->data.date,p->data.hour,p);
+    if(code==SEAT_CONFLICT){
+        message="转让失败：该座位在此时段已被预约";
+        return SEAT_CONFLICT;
+    }
+    if(code==STUDENT_CONFLICT){
+        message="转让失败：该学号在此时段已有预约";
+        return STUDENT_CONFLICT;
+    }
+    if(code!=OK){
+        message="转让失败：时段冲突检测异常";
+        return SYSTEM_ERROR;
+    }
+
+    string oldStudentId=p->data.studentId;
+    p->data.studentId=studentId;
+    p->data.name=name;
+    message="转让成功：预约 "+p->data.id+" 已从学号 "+oldStudentId+" 转给 "+studentId;
+    return OK;
+}
+
 // 按编号删除记录，任意状态均可删除
 int deleteReservation(Node*& head,string rawId,string& message){
     message="";
