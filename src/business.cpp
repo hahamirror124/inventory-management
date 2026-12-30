@@ -72,7 +72,10 @@ bool isValidName(string text){
     if(name.empty()) return false;
     for(int i=0;i<(int)name.size();i++){
         char c=name[i];
-        if(c==',' || c=='"' || c=='\n' || c=='\r') return false;
+        if(c==',' || c=='"') return false;
+        // 姓名中不能夹带制表符、NUL 等控制字符，避免写入 CSV 后显示异常
+        unsigned char code=(unsigned char)c;
+        if(code<32 || code==127) return false;
     }
     return true;
 }
@@ -193,7 +196,7 @@ int bookSeat(Node*& head,Reservation input,string& newId,string& message){
         return INVALID_INPUT;
     }
     if(!isValidName(name)){
-        message="预约失败：姓名为空或含有英文逗号、双引号、换行";
+        message="预约失败：姓名为空或含有英文逗号、双引号、控制字符";
         return INVALID_INPUT;
     }
     if(!isValidDate(date)){
@@ -214,6 +217,11 @@ int bookSeat(Node*& head,Reservation input,string& newId,string& message){
     if(code==STUDENT_CONFLICT){
         message="预约失败：该学号在此时段已有预约";
         return STUDENT_CONFLICT;
+    }
+    // 冲突检测接口只约定返回 OK 或两种冲突，其他返回码不能当成无冲突
+    if(code!=OK){
+        message="预约失败：时段冲突检测异常";
+        return SYSTEM_ERROR;
     }
 
     string id;
@@ -248,6 +256,8 @@ int bookSeat(Node*& head,Reservation input,string& newId,string& message){
 // 按编号查询预约记录
 int queryById(Node* head,string rawId,Reservation& out,string& message){
     message="";
+    // 失败时调用方不能误用上一次查询留下的旧记录
+    out=Reservation();
     string id=trimText(rawId);
     if(!isValidReservationId(id)){
         message="输入无效：预约编号应为 R 加至少 4 位数字（如 R0001）";
@@ -341,7 +351,7 @@ int modifyReservation(Node* head,string id,Reservation newValues,string& message
         return INVALID_INPUT;
     }
     if(!isValidName(name)){
-        message="输入无效：姓名为空或含有英文逗号、双引号、换行";
+        message="输入无效：姓名为空或含有英文逗号、双引号、控制字符";
         return INVALID_INPUT;
     }
 
@@ -357,6 +367,10 @@ int modifyReservation(Node* head,string id,Reservation newValues,string& message
         if(code==STUDENT_CONFLICT){
             message="修改失败：该学号在此时段已有预约";
             return STUDENT_CONFLICT;
+        }
+        if(code!=OK){
+            message="修改失败：时段冲突检测异常";
+            return SYSTEM_ERROR;
         }
     }
 
