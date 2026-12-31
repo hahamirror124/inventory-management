@@ -125,6 +125,24 @@ bool deleteById(Node*& head, const string& id) {
     return true;
 }
 
+// 按控制台显示列数计算宽度：英文和数字占一格，常用汉字占两格。
+static int displayWidth(const string& text) {
+    int width = 0;
+    for (unsigned char c : text) {
+        // UTF-8 的后续字节不单独占格，仅统计每个字符的首字节。
+        if ((c & 0xC0) != 0x80) {
+            width += (c >= 0xE0 ? 2 : 1);
+        }
+    }
+    return width;
+}
+
+// 输出一列，至少留两个空格分隔相邻字段。
+static void printColumn(const string& text, int width) {
+    int padding = width - displayWidth(text);
+    cout << text << string((padding > 0 ? padding : 0) + 2, ' ');
+}
+
 // 遍历输出全部预约记录，空链表给出提示
 void traverseList(const Node* head) {
     if (head == nullptr) {
@@ -132,19 +150,34 @@ void traverseList(const Node* head) {
         return;
     }
 
-    cout << "预约编号\t座位号\t学号\t姓名\t日期\t小时\t状态" << endl;
+    const string titles[] = {"预约编号", "座位号", "学号", "姓名", "日期", "预约时段"};
+    int widths[] = {8, 6, 8, 6, 10, 11};
 
-    const Node* p = head;
-    while (p != nullptr) {
+    // 先确定前五列的宽度。预约时段最长为 22:00-23:00，状态在末列。
+    for (const Node* p = head; p != nullptr; p = p->next) {
         const Reservation& r = p->data;
-        cout << r.id << "\t"
-             << r.seatNo << "\t"
-             << r.studentId << "\t"
-             << r.name << "\t"
-             << r.date << "\t"
-             << r.hour << ":00-" << r.hour + 1 << ":00\t"
-             << r.status << endl;
-        p = p->next;
+        const string* fields[] = {&r.id, &r.seatNo, &r.studentId, &r.name, &r.date};
+        for (int i = 0; i < 5; ++i) {
+            int width = displayWidth(*fields[i]);
+            if (width > widths[i]) widths[i] = width;
+        }
+    }
+
+    for (int i = 0; i < 6; ++i) {
+        printColumn(titles[i], widths[i]);
+    }
+    cout << "状态" << endl;
+
+    for (const Node* p = head; p != nullptr; p = p->next) {
+        const Reservation& r = p->data;
+        string period = to_string(r.hour) + ":00-" + to_string(r.hour + 1) + ":00";
+        printColumn(r.id, widths[0]);
+        printColumn(r.seatNo, widths[1]);
+        printColumn(r.studentId, widths[2]);
+        printColumn(r.name, widths[3]);
+        printColumn(r.date, widths[4]);
+        printColumn(period, widths[5]);
+        cout << r.status << endl;
     }
 }
 
