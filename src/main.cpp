@@ -1,10 +1,38 @@
+#include <fstream>
 #include <iostream>
 #include <windows.h>
+#include <sys/stat.h>
 #include <string>
 #include "booking.h"
 #include "business.h"
+#include "file.h"
 #include "stat.h"
 using namespace std;
+
+// 默认数据文件路径：按常见运行目录依次查找根目录 data/，找不到时使用当前目录 data/
+static string resolveDefaultDataFile()
+{
+    const char* candidates[] = {
+        "data/reservations.csv",
+        "../data/reservations.csv",
+        "../../data/reservations.csv"
+    };
+    for (int i = 0; i < 3; ++i)
+    {
+        ifstream probe(candidates[i]);
+        if (probe.is_open()) return candidates[i];
+    }
+    const char* dirs[] = { "data", "../data", "../../data" };
+    for (int i = 0; i < 3; ++i)
+    {
+        struct stat st;
+        if (stat(dirs[i], &st) == 0 && (st.st_mode & S_IFDIR) != 0)
+        {
+            return string(dirs[i]) + "/reservations.csv";
+        }
+    }
+    return "data/reservations.csv";
+}
 
 // 显示系统主菜单
 void showMenu()
@@ -244,13 +272,74 @@ int main()
         {
             printStatistics(head);
         }
-        else if ( choice == "9" )
+        else if (choice == "9")
         {
-            cout << "进入保存数据功能" << endl;
+            string message;
+            const string dataFile = resolveDefaultDataFile();
+
+            cout << "\n========== 保存数据 ==========" << endl;
+
+            // 空链表保存前进行二次确认，防止误覆盖
+            if (head == nullptr)
+            {
+                string confirm;
+                cout << "当前没有预约记录，保存将清空目标文件中的预约数据。" << endl;
+                cout << "是否继续保存？(Y/N)：";
+                getline(cin, confirm);
+
+                if (confirm != "Y" && confirm != "y")
+                {
+                    cout << "已取消保存，原文件保持不变。" << endl;
+                    continue;
+                }
+            }
+
+            if (saveToFile(dataFile, head, message))
+            {
+                cout << "保存成功：" << dataFile << endl;
+            }
+            else
+            {
+                cout << "保存失败：" << message << endl;
+            }
         }
         else if (choice == "10")
         {
-            cout << "加载数据功能暂未接入。" << endl;
+            string input;
+            string message;
+            const string dataFile = resolveDefaultDataFile();
+
+            cout << "\n========== 加载数据 ==========" << endl;
+            cout << "请输入数据文件路径（直接回车使用 "
+                 << dataFile << "）：";
+            getline(cin, input);
+            input = trimText(input);
+            const string target = input.empty() ? dataFile : input;
+
+            // 使用临时链表，避免加载失败时丢失原有数据
+            Node* tempHead = nullptr;
+
+            if (loadFromFile(target, tempHead, message))
+            {
+                if (tempHead == nullptr && head != nullptr)
+                {
+                    cout << "未读取到有效预约记录，保留原有数据。" << endl;
+                    cout << message << endl;
+                }
+                else
+                {
+                    destroyList(head);
+                    head = tempHead;
+
+                    cout << "加载成功：" << target << endl;
+                    cout << message << endl;
+                }
+            }
+            else
+            {
+                destroyList(tempHead);
+                cout << "加载失败：" << message << endl;
+            }
         }
         else if ( choice == "0" )
         {
