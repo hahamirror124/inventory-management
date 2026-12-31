@@ -272,12 +272,28 @@ int main()
         {
             printStatistics(head);
         }
-        else if ( choice == "9" )
+        else if (choice == "9")
         {
             string message;
             const string dataFile = resolveDefaultDataFile();
 
             cout << "\n========== 保存数据 ==========" << endl;
+
+            // 空链表保存前进行二次确认，防止误覆盖
+            if (head == nullptr)
+            {
+                string confirm;
+                cout << "当前没有预约记录，保存将清空目标文件中的预约数据。" << endl;
+                cout << "是否继续保存？(Y/N)：";
+                getline(cin, confirm);
+
+                if (confirm != "Y" && confirm != "y")
+                {
+                    cout << "已取消保存，原文件保持不变。" << endl;
+                    continue;
+                }
+            }
+
             if (saveToFile(dataFile, head, message))
             {
                 cout << "保存成功：" << dataFile << endl;
@@ -294,18 +310,34 @@ int main()
             const string dataFile = resolveDefaultDataFile();
 
             cout << "\n========== 加载数据 ==========" << endl;
-            cout << "请输入数据文件路径（直接回车使用 " << dataFile << "）：";
+            cout << "请输入数据文件路径（直接回车使用 "
+                 << dataFile << "）：";
             getline(cin, input);
             input = trimText(input);
             const string target = input.empty() ? dataFile : input;
 
-            if (loadFromFile(target, head, message))
+            // 使用临时链表，避免加载失败时丢失原有数据
+            Node* tempHead = nullptr;
+
+            if (loadFromFile(target, tempHead, message))
             {
-                cout << "加载成功：" << target << endl;
-                cout << message << endl;
+                if (tempHead == nullptr && head != nullptr)
+                {
+                    cout << "未读取到有效预约记录，保留原有数据。" << endl;
+                    cout << message << endl;
+                }
+                else
+                {
+                    destroyList(head);
+                    head = tempHead;
+
+                    cout << "加载成功：" << target << endl;
+                    cout << message << endl;
+                }
             }
             else
             {
+                destroyList(tempHead);
                 cout << "加载失败：" << message << endl;
             }
         }
